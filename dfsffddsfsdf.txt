@@ -1,0 +1,54 @@
+9. If the Item's Primary UOM from F4101 is not the same as Contracts Primary UOM,  the process should not continue evaluating other eligible contracts. It should throw an error
+
+10. Ideally for traceability it would be good to know those specific scales were evaluated but skipped since the quantity was out of range.  However if  it provides performance benefit, Its ok for the java code database look up to skip the out off range qbc contracts 
+
+11. It is correct that the final selected cost is what matters for pricing, and skipped tiers do not need to appear in the pricing response as long as the correct valid tier or non-contract/acquisition fallback is used.  However for Cost Inquiry (not Price Inquiry) it should be able to display all contracts processed, what was eligible, what was skipped and finally what was used (won).
+
+---
+
+21. if customer is under Ship to Pricing or Price Lock feature then DO not apply MBP. Apply only when Price rule is 30 and rule type M
+Ship to Pricing feature - if Price rule is at Ship to Level or Use Cost ST/BT flag is Y then it is called as Ship to Pricing
+Price Lock feature - Its a feature still under design
+
+Question 21, details below (defer price lock to later):
+
+1. Missing PCCA setup  
+If a PRCA does not have an active PRCA-to-PCCA relationship for the pricing date, should pricing stop with an error, or should the system continue using another fallback account? NS: throw an error
+ 
+2. Rebate-side loads when price rule says “do not apply loads”  
+When a price rule has Apply Load to Price = N, should that suppress loads only on the pricing/sell-price side, or should it also suppress rebate/sales-compensation-side loads? NS: only on Pricing Side. Rebate loads will be always applied to Rabate Cost
+ 
+3. OIC customer behavior  
+For OIC customers, should pricing bypass the normal contract, load, price-rule, guidance, and limit logic and simply return acquisition cost as the final sell price? NS: Correct. Price is same as acquisition Cost
+ 
+4. Margin Base Pricing (MBP) scope  
+Should MBP apply only for REP level 30 margin rules, and should it be skipped when the transaction is considered Ship-To pricing or uses Ship-To/Bill-To cost? NS: yes only for REP 30 M type rules. Skip MBP if Ship-To pricing or Price Lock  is eligible
+ 
+5. Margin edge cases  
+For margin price rules:
+- If margin is exactly 100%, should pricing return 0, error, or something else? NS: UI should restrict loading rows if Margin is greater than 99
+- If margin is greater than 100%, should pricing allow a negative calculated sell price, or should it error/stop?
+
+
+---
+
+20. This is correct
+
+18. This is correct
+
+19. correct
+
+17. This is correct. Rule Types M - Margin, C - Cost Plus, F - Fixed Price,  L - Discount off List Price, U  - FSS Discount Price
+
+12. this is correct if no eligible contract tier is valid after all contract checks are applied, the system should use acquisition cost as the non-contract cost basis.
+
+13. If the Acq cost is missing it should throw an error if the customer is a non OIC. If the customer is OIC and the standard cost is missing, it should throw an error . 
+
+16. Follow the below sort order while fetching data from Price rule
+
+15. Correct
+
+8. correct
+
+15. Yes the java code should follow the same legacy branching logic for those flags. 
+
